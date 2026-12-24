@@ -27,8 +27,8 @@ B2 = 0.3802    # Schijf 2: 38,02%
 B3 = 0.4950    # Schijf 3: 49,50%
 
 # Cumulatieve bedragen bij schijfovergangen (herleid uit tarieven)
-C2 = 14099.90  # 35,84% × 39.337
-C3 = 29907.45  # C2 + 38,02% × (80.819 - 39.337)
+C2 = 14098.38  # 35,84% × 39.337
+C3 = 29869.84  # C2 + 38,02% × (80.819 - 39.337)
 
 # Componenten gecombineerd tarief schijf 1
 IB_S1 = 0.0819     # Inkomstenbelasting schijf 1
