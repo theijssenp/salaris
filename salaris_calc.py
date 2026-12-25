@@ -1,142 +1,163 @@
 #!/usr/bin/env python3
 """
-Bruto-Netto Salaris Calculator 2027 - Nederland
-Gebaseerd op officiële Belastingdienst parameters (Cijferbijlage Loonheffingen 2027,
-uitgave 1, 10 december 2026 — Tarieven, bedragen en percentages loonheffingen 2027)
+Bruto-Netto Salaris Calculator - Nederland (belastingjaar 2026 en 2027)
+- 2027: Cijferbijlage Loonheffingen 2027, uitgave 1, 10 december 2026
+- 2026: Bijlage parameterwaarden 2026 (Belastingdienst, januari 2026)
+
+Standaardjaar is het hoogste jaar in PARAMS (nu 2027). De website-index (index.html)
+heeft dezelfde parametersets in JS; die twee moeten 1-op-1 gelijk blijven.
 
 Geldig voor: Inwoner Nederland, onder AOW-leeftijd, standaardsituatie (witte tabel)
-Let op: websiteberekens blijft op 2026 tot 1 januari 2027; dit bestand is de
-2027-bron die op 1 jan 2027 de actuele calculator wordt.
 """
 
-# ============================================================
-# OFFICIËLE PARAMETERS 2027 - Belastingdienst
-# Bron: Cijferbijlage Loonheffingen 2027 (Tarieven, bedragen en percentages),
-#       uitgave 1, 10 december 2026
-# URL: https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2027-lh2091b71fd.pdf
-# ============================================================
+PARAMS = {
+    2026: {
+        "A2": 38883, "A3": 78426,
+        "B1": 0.3575, "B2": 0.3756, "B3": 0.4950,
+        "C2": 13900, "C3": 28752,
+        "AHK_MAX": 3115, "AHK_G1": 29736, "AHK_G2": 78426, "AHK_RATE": 0.06398,
+        "ARK_G1": 11965, "ARK_G2": 25845, "ARK_G3": 45592, "ARK_G4": 132920,
+        "ARK_R1": 0.08324, "ARK_R2": 0.31009, "ARK_R3": 0.01950,
+        "ARK_RATE_OUT": 0.06510,
+        "IB_S1": 0.0810, "AOWANW_S1": 0.1855, "WLZ_S1": 0.0910,
+    },
+    2027: {
+        "A2": 39337, "A3": 80819,
+        "B1": 0.3584, "B2": 0.3802, "B3": 0.4950,
+        "C2": 14098.38, "C3": 29869.84,
+        "AHK_MAX": 3164, "AHK_G1": 30910, "AHK_G2": 80819, "AHK_RATE": 0.06340,
+        "ARK_G1": 12438, "ARK_G2": 26865, "ARK_G3": 47784, "ARK_G4": 136740,
+        "ARK_R1": 0.08273, "ARK_R2": 0.30297, "ARK_R3": 0.01869,
+        "ARK_RATE_OUT": 0.06510,
+        # Componenten gecombineerd tarief schijf 1: IB 8,19% + AOW 17,90% + Anw 0,10% + Wlz 9,65% = 35,84%
+        "IB_S1": 0.0819, "AOWANW_S1": 0.1800, "WLZ_S1": 0.0965,
+    },
+}
 
-# Schijfgrenzen
-A1 = 0         # Drempel schijf 1
-A2 = 39337     # Bovengrens schijf 1 / drempel schijf 2
-A3 = 80819     # Bovengrens schijf 2 / drempel schijf 3
+DEFAULT_JAAR = max(PARAMS)
 
-# Gecombineerde tarieven (loonbelasting + premies volksverzekeringen)
-B1 = 0.3584    # Schijf 1: 35,84%
-B2 = 0.3802    # Schijf 2: 38,02%
-B3 = 0.4950    # Schijf 3: 49,50%
+# Module-constanten van het standaardjaar (voor bestaande imports)
+A1 = 0
+A2 = PARAMS[DEFAULT_JAAR]["A2"]
+A3 = PARAMS[DEFAULT_JAAR]["A3"]
+B1 = PARAMS[DEFAULT_JAAR]["B1"]
+B2 = PARAMS[DEFAULT_JAAR]["B2"]
+B3 = PARAMS[DEFAULT_JAAR]["B3"]
+C2 = PARAMS[DEFAULT_JAAR]["C2"]
+C3 = PARAMS[DEFAULT_JAAR]["C3"]
+IB_S1 = PARAMS[DEFAULT_JAAR]["IB_S1"]
+AOWANW_S1 = PARAMS[DEFAULT_JAAR]["AOWANW_S1"]
+WLZ_S1 = PARAMS[DEFAULT_JAAR]["WLZ_S1"]
+AHK_MAX = PARAMS[DEFAULT_JAAR]["AHK_MAX"]
+AHK_G1 = PARAMS[DEFAULT_JAAR]["AHK_G1"]
+AHK_G2 = PARAMS[DEFAULT_JAAR]["AHK_G2"]
+AHK_RATE = PARAMS[DEFAULT_JAAR]["AHK_RATE"]
+ARK_G1 = PARAMS[DEFAULT_JAAR]["ARK_G1"]
+ARK_G2 = PARAMS[DEFAULT_JAAR]["ARK_G2"]
+ARK_G3 = PARAMS[DEFAULT_JAAR]["ARK_G3"]
+ARK_G4 = PARAMS[DEFAULT_JAAR]["ARK_G4"]
+ARK_R1 = PARAMS[DEFAULT_JAAR]["ARK_R1"]
+ARK_R2 = PARAMS[DEFAULT_JAAR]["ARK_R2"]
+ARK_R3 = PARAMS[DEFAULT_JAAR]["ARK_R3"]
+ARK_RATE_OUT = PARAMS[DEFAULT_JAAR]["ARK_RATE_OUT"]
 
-# Cumulatieve bedragen bij schijfovergangen (herleid uit tarieven)
-C2 = 14098.38  # 35,84% × 39.337
-C3 = 29869.84  # C2 + 38,02% × (80.819 - 39.337)
-
-# Componenten gecombineerd tarief schijf 1
-IB_S1 = 0.0819     # Inkomstenbelasting schijf 1
-AOWANW_S1 = 0.1800 # AOW 17,90% + Anw 0,10%
-WLZ_S1 = 0.0965    # Wlz-premie schijf 1
-# Controle: 8.19 + 18.00 + 9.65 = 35.84 ✓
-
-# Algemene Heffingskorting (AHK)
-AHK_MAX = 3164     # Maximum AHK bedrag
-AHK_G1 = 30910     # Fase-uit start (AHK = max hierboven)
-AHK_G2 = 80819     # Fase-uit eindig (AHK = 0)
-AHK_RATE = 0.06340 # Fase-uit percentage
-
-# Arbeidskorting (ARK)
-ARK_G1 = 12438     # Grens band 1→2
-ARK_G2 = 26865     # Grens band 2→3
-ARK_G3 = 47784     # Grens band 3→max
-ARK_G4 = 136740    # Arbeidskorting volledig afgebouwd
-ARK_R1 = 0.08273   # Percentage band 1
-ARK_R2 = 0.30297   # Percentage band 2
-ARK_R3 = 0.01869   # Percentage band 3
-ARK_RATE_OUT = 0.06510  # Fase-uit percentage boven ARK_G3
-
-# Loonbelastingdeel factoren (voor credit splitsing)
-FLB = 0.22836  # Loonbelastingdeel factor (8,19% / 35,84%)
-FPH = 0.77164  # Premiedeel factor
+# Loonbelastingdeel factoren (voor credit splitsing), standaardjaar
+FLB = IB_S1 / B1
+FPH = 1.0 - FLB
 
 
-def calc_loonheffing(bruto_jaar: float) -> float:
+def _p(jaar=None):
+    if jaar is None:
+        jaar = DEFAULT_JAAR
+    if jaar not in PARAMS:
+        raise KeyError(f"Geen parameters voor belastingjaar {jaar}; beschikbaar: {sorted(PARAMS)}")
+    return PARAMS[jaar]
+
+
+def calc_loonheffing(bruto_jaar: float, jaar=None) -> float:
     """
     Bereken gecombineerde loonheffing (IB + premies) op jaarinkomen.
     Standaardsituatie (witte tabel), onder AOW-leeftijd.
     """
+    p = _p(jaar)
     L = bruto_jaar
-    if L <= A2:
-        return B1 * L
-    elif L <= A3:
-        return C2 + B2 * (L - A2)
+    if L <= p["A2"]:
+        return p["B1"] * L
+    elif L <= p["A3"]:
+        return p["C2"] + p["B2"] * (L - p["A2"])
     else:
-        return C3 + B3 * (L - A3)
+        return p["C3"] + p["B3"] * (L - p["A3"])
 
 
-def calc_ahk(bruto_jaar: float) -> float:
+def calc_ahk(bruto_jaar: float, jaar=None) -> float:
     """
     Bereken Algemene Heffingskorting.
     Onder AOW-leeftijd, standaardsituatie.
     """
+    p = _p(jaar)
     L = bruto_jaar
-    if L <= AHK_G1:
-        return AHK_MAX
-    elif L <= AHK_G2:
-        return max(0, AHK_MAX - AHK_RATE * (L - AHK_G1))
+    if L <= p["AHK_G1"]:
+        return p["AHK_MAX"]
+    elif L <= p["AHK_G2"]:
+        return max(0, p["AHK_MAX"] - p["AHK_RATE"] * (L - p["AHK_G1"]))
     else:
         return 0
 
 
-def calc_ark(bruto_jaar: float) -> float:
+def calc_ark(bruto_jaar: float, jaar=None) -> float:
     """
     Bereken Arbeidskorting.
     Onder AOW-leeftijd, standaardsituatie.
     """
+    p = _p(jaar)
     L = bruto_jaar
+    g1, g2, g3, g4 = p["ARK_G1"], p["ARK_G2"], p["ARK_G3"], p["ARK_G4"]
     if L <= 0:
         return 0
-    elif L <= ARK_G1:
-        # Band 1: 8,324% over het hele inkomen
-        return ARK_R1 * L
-    elif L <= ARK_G2:
-        # Band 2: opbouw van band 1 + 31,009% over deel boven ARK_G1
-        return ARK_R1 * ARK_G1 + ARK_R2 * (L - ARK_G1)
-    elif L <= ARK_G3:
-        # Band 3: maximale ARK opgebouwd + 1,95% over deel boven ARK_G2
-        return ARK_R1 * ARK_G1 + ARK_R2 * (ARK_G2 - ARK_G1) + ARK_R3 * (L - ARK_G2)
-    elif L < ARK_G4:
-        # Fase-uit: 6,51% van het deel boven ARK_G3, tot nul bij ARK_G4
-        max_ark = ARK_R1 * ARK_G1 + ARK_R2 * (ARK_G2 - ARK_G1) + ARK_R3 * (ARK_G3 - ARK_G2)
-        return max(0, max_ark - ARK_RATE_OUT * (L - ARK_G3))
+    elif L <= g1:
+        # Band 1: opbouwpercentage over het hele inkomen
+        return p["ARK_R1"] * L
+    elif L <= g2:
+        # Band 2: band 1 + band 2 over deel boven G1
+        return p["ARK_R1"] * g1 + p["ARK_R2"] * (L - g1)
+    elif L <= g3:
+        # Band 3: opgebouwde ARK + band 3 over deel boven G2
+        return p["ARK_R1"] * g1 + p["ARK_R2"] * (g2 - g1) + p["ARK_R3"] * (L - g2)
+    elif L < g4:
+        # Fase-uit vanaf G3 tot nul bij G4
+        max_ark = p["ARK_R1"] * g1 + p["ARK_R2"] * (g2 - g1) + p["ARK_R3"] * (g3 - g2)
+        return max(0, max_ark - p["ARK_RATE_OUT"] * (L - g3))
     else:
         return 0
 
 
-def calc_bruto_netto(bruto_jaar: float) -> dict:
+def calc_bruto_netto(bruto_jaar: float, jaar=None) -> dict:
     """
-    Volledige bruto-netto berekening 2026.
+    Volledige bruto-netto berekening (standaardjaar = DEFAULT_JAAR, nu 2027).
     Onder AOW-leeftijd, standaardsituatie (witte tabel).
-    
+
     Retourneert dict met alle tussenresultaten.
     """
     L = bruto_jaar
-    
+
     # 1. Gecombineerde loonheffing
-    gross_tax = calc_loonheffing(L)
-    
+    gross_tax = calc_loonheffing(L, jaar)
+
     # 2. Algemene heffingskorting
-    ahk = calc_ahk(L)
-    
+    ahk = calc_ahk(L, jaar)
+
     # 3. Arbeidskorting
-    ark = calc_ark(L)
-    
+    ark = calc_ark(L, jaar)
+
     # 4. Netto loonheffing (minimum 0)
     net_tax = max(0, gross_tax - ahk - ark)
-    
+
     # 5. Netto inkomen
     netto = L - net_tax
-    
+
     # 6. Effectief tarief
     eff_tarief = (net_tax / L * 100) if L > 0 else 0
-    
+
     return {
         'bruto_jaar': L,
         'loonheffing_bruto_jaar': round(gross_tax, 2),
@@ -159,13 +180,15 @@ def format_currency(amount: float) -> str:
     return f"€{amount:,.2f}".replace(",", "_TEMP_").replace(".", ",").replace("_TEMP_", ".")
 
 
-def print_berekening(bruto_maand: float):
+def print_berekening(bruto_maand: float, jaar=None):
     """Print een overzichtelijke berekening voor maandelijkse brutoloon."""
+    p = _p(jaar)
+    jaar = jaar or DEFAULT_JAAR
     L = bruto_maand * 12
-    r = calc_bruto_netto(L)
-    
+    r = calc_bruto_netto(L, jaar)
+
     print(f"\n{'='*55}")
-    print(f"  BRUTO-NETTO BEREKENING 2026")
+    print(f"  BRUTO-NETTO BEREKENING {jaar}")
     print(f"  (Inwoner NL, < AOW-leeftijd, standaard)")
     print(f"{'='*55}")
     print(f"  Brutoloon:        {format_currency(r['bruto_maand']):>14} per maand")
@@ -184,13 +207,14 @@ def print_berekening(bruto_maand: float):
 
 if __name__ == '__main__':
     import sys
-    
+
     if len(sys.argv) > 1:
         try:
             bruto = float(sys.argv[1])
-            print_berekening(bruto)
+            jaar = int(sys.argv[2]) if len(sys.argv) > 2 else None
+            print_berekening(bruto, jaar)
         except ValueError:
-            print("Gebruik: python salaris_calc.py <bruto_maand_bedrag>")
+            print("Gebruik: python salaris_calc.py <bruto_maand_bedrag> [jaar]")
             print("Voorbeeld: python salaris_calc.py 3000")
     else:
         # Demo met standaard bedragen

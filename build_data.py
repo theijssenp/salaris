@@ -62,9 +62,13 @@ def val(r):
     if med is None: return None
     return p25, med, p75
 
+# Netto op deze pagina rekent met belastingjaar 2026 (gelijk aan het paginalabel).
+# Wil je 2027: zet NETTO_JAAR op 2027 en herbouw — de pagina-teksten noemen dan ook 2027.
+NETTO_JAAR = 2026
+
 def netto(bruto_uur):
-    """Bruto uurloon → netto per maand, via calc 2026 op bruto jaar."""
-    r = calc_bruto_netto(round(bruto_uur * UUR_PER_MAAND * 12, 2))
+    """Bruto uurloon → netto per maand, via calc NETTO_JAAR op bruto jaar."""
+    r = calc_bruto_netto(round(bruto_uur * UUR_PER_MAAND * 12, 2), NETTO_JAAR)
     return round(r["netto_maand"])
 
 def netto_all(bruto_uur):
