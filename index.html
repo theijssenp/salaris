@@ -90,7 +90,7 @@
           "name": "Hoe accuraat is de berekening?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "De calculator gebruikt de officiële parameterwaarden van de Belastingdienst voor 2027 (Cijferbijlage Loonheffingen 2027, uitgave 1, 10 december 2026) en voor 2026. Het betreft de standaardsituatie (witte of groene tabel). Voor bijzondere situaties zoals toeslagenpartner, een eigen woning of extra aftrekposten kan de berekening afwijken."
+            "text": "De calculator gebruikt de officiële parameterwaarden van de Belastingdienst voor 2027 (Cijferbijlage Nieuwsbrief Loonheffingen 2027, uitgave 1, 10 december 2026) en voor 2026 (uitgave 3, 3 maart 2026). Het betreft de standaardsituatie (witte of groene tabel). Voor bijzondere situaties zoals toeslagenpartner, een eigen woning of extra aftrekposten kan de berekening afwijken."
           }
         }
       ]
@@ -226,7 +226,7 @@
             <a href="/dga-loonaangifte.html">DGA loonaangifte</a>
             <a href="/salaris-per-beroep.html">Salaris per beroep</a>
             <a href="/cao-salarisschalen-2026.html">CAO schalen</a>
-            <a href="/belasting-schijven-2026.html">Belasting schijven</a>
+            <a href="/belasting-schijven.html">Belasting schijven</a>
             <a href="/hoe-bereken-je-netto-salaris.html">Hoe bereken je netto?</a>
             <a href="/faq.html">Veelgestelde vragen</a>
             <a href="/over-ons.html">Over ons</a>
@@ -348,7 +348,7 @@
             </ul>
             <p>
                 De parameterwaarden zijn gebaseerd op de officiële publicatie van de Belastingdienst
-                (<span class="js-bron">Cijferbijlage Loonheffingen 2027, uitgave 1, 10 december 2026</span>).
+                (<span class="js-bron">Cijferbijlage bij de Nieuwsbrief Loonheffingen 2027, uitgave 1 (10 december 2026)</span>).
             </p>
         </div>
 
@@ -368,8 +368,8 @@
                 <p>
                     Er zijn drie schijven: <span class="js-b1">35,84</span>% tot &euro;<span class="js-a2">39.337</span>,
                     <span class="js-b2">38,02</span>% tot &euro;<span class="js-a3">80.819</span> en 49,50%
-                    daarboven. Deze gecombineerde tarieven omvatten loonbelasting en premies
-                    volksverzekeringen.
+                    daarboven. In schijf 1 zit loonbelasting plus premies volksverzekeringen
+                    (AOW, Anw, Wlz); in schijf 2 en 3 alleen loonbelasting.
                 </p>
             </div>
             <div class="faq-item">
@@ -415,8 +415,8 @@
                     <h4>CAO salarisschalen 2026</h4>
                     <p>Laagste en hoogste cao-salaris van 45 branches, van overheid tot horeca.</p>
                 </a>
-                <a class="link-card" href="/belasting-schijven-2026.html">
-                    <h4>Belasting schijven 2026</h4>
+                <a class="link-card" href="/belasting-schijven.html">
+                    <h4>Belasting schijven 2026 &amp; 2027</h4>
                     <p>Alle tarieven en grenzen duidelijk uitgelegd, inclusief voorbeelden.</p>
                 </a>
                 <a class="link-card" href="/hoe-bereken-je-netto-salaris.html">
@@ -444,7 +444,7 @@
     // Parameterwaarden per belastingjaar. Standaardjaar = de <option selected> in #jaar.
     const PARAMS = {
         2027: {
-            bron: 'Cijferbijlage Loonheffingen 2027, uitgave 1 (10 december 2026)',
+            bron: 'Cijferbijlage bij de Nieuwsbrief Loonheffingen 2027, uitgave 1 (10 december 2026)',
             wit: {
                 label: 'Witte tabel \u00b7 Onder AOW-leeftijd',
                 cssClass: 'tabel-wit', icon: '\uD83D\uDCCB', groen: false,
@@ -463,11 +463,11 @@
                 ARK_G1: 12438, ARK_G2: 26865, ARK_G3: 47784, ARK_G4: 136740,
                 ARK_R1: 0.04142, ARK_R2: 0.15165, ARK_R3: 0.00935, ARK_RATE_OUT: 0.03259,
                 OUK_MAX: 2100, OUK_G1: 46718, OUK_G2: 60718, OUK_RATE: 0.15000,
-                ib1: 0.0819, premie_aow: 0, premie_anw: 0, premie_wlz: 0.0965
+                ib1: 0.0819, premie_aow: 0, premie_anw: 0.0010, premie_wlz: 0.0965
             }
         },
         2026: {
-            bron: 'Bijlage parameterwaarden 2026 (Belastingdienst, januari 2026)',
+            bron: 'Cijferbijlage bij de Nieuwsbrief Loonheffingen 2026, uitgave 3 (3 maart 2026)',
             wit: {
                 label: 'Witte tabel \u00b7 Onder AOW-leeftijd',
                 cssClass: 'tabel-wit', icon: '\uD83D\uDCCB', groen: false,
@@ -476,7 +476,7 @@
                 ARK_G1: 11965, ARK_G2: 25845, ARK_G3: 45592, ARK_G4: 132920,
                 ARK_R1: 0.08324, ARK_R2: 0.31009, ARK_R3: 0.01950, ARK_RATE_OUT: 0.06510,
                 OUK_MAX: 0, OUK_G1: 0, OUK_RATE: 0, OUK_G2: 0,
-                ib1: 0.0810, premie_aow: 0.1795, premie_anw: 0.0060, premie_wlz: 0.0910
+                ib1: 0.0810, premie_aow: 0.1790, premie_anw: 0.0010, premie_wlz: 0.0965
             },
             groen: {
                 label: 'Groene tabel \u00b7 AOW-leeftijd bereikt',
@@ -486,7 +486,7 @@
                 ARK_G1: 11965, ARK_G2: 25845, ARK_G3: 45592, ARK_G4: 132920,
                 ARK_R1: 0.04156, ARK_R2: 0.15483, ARK_R3: 0.00974, ARK_RATE_OUT: 0.03250,
                 OUK_MAX: 2067, OUK_G1: 46002, OUK_G2: 59782, OUK_RATE: 0.15000,
-                ib1: 0.0810, premie_aow: 0, premie_anw: 0, premie_wlz: 0.0975
+                ib1: 0.0810, premie_aow: 0, premie_anw: 0.0010, premie_wlz: 0.0965
             }
         }
     };
@@ -505,12 +505,12 @@
         if (isGreen) h += '<strong>Groene tabel (AOW-leeftijd bereikt, schijfgrens voor geboren in 1946 of later)</strong><br>';
         else h += '<strong>Witte tabel (onder AOW-leeftijd, standaard)</strong><br>';
         if (isGreen) {
-            h += 'Schijf 1: \u20ac0 &ndash; ' + fmt0(t.a2) + ' &times; ' + pct(t.b1) + '% (IB ' + pct(t.ib1) + '% + Wlz ' + pct(t.premie_wlz) + '%, geen AOW/ANW)<br>';
+            h += 'Schijf 1: \u20ac0 &ndash; ' + fmt0(t.a2) + ' &times; ' + pct(t.b1) + '% (IB ' + pct(t.ib1) + '% + Anw ' + pct(t.premie_anw) + '% + Wlz ' + pct(t.premie_wlz) + '%, geen AOW-premie)<br>';
         } else {
-            h += 'Schijf 1: \u20ac0 &ndash; ' + fmt0(t.a2) + ' &times; ' + pct(t.b1) + '% (IB ' + pct(t.ib1) + '% + premies ' + pct(t.premie_aow + t.premie_anw + t.premie_wlz) + '%)<br>';
+            h += 'Schijf 1: \u20ac0 &ndash; ' + fmt0(t.a2) + ' &times; ' + pct(t.b1) + '% (IB ' + pct(t.ib1) + '% + AOW ' + pct(t.premie_aow) + '% + Anw ' + pct(t.premie_anw) + '% + Wlz ' + pct(t.premie_wlz) + '%)<br>';
         }
-        h += 'Schijf 2: ' + fmt0(t.a2) + ' &ndash; ' + fmt0(t.a3) + ' &times; ' + pct(t.b2) + '% (alleen premies)<br>';
-        h += 'Schijf 3: &gt; ' + fmt0(t.a3) + ' &times; ' + pct(t.b3) + '% (IB + premies)<br>';
+        h += 'Schijf 2: ' + fmt0(t.a2) + ' &ndash; ' + fmt0(t.a3) + ' &times; ' + pct(t.b2) + '% (loonbelasting)<br>';
+        h += 'Schijf 3: &gt; ' + fmt0(t.a3) + ' &times; ' + pct(t.b3) + '% (loonbelasting)<br>';
         h += 'AHK: max ' + fmt0(t.AHK_MAX) + ', fase-uit ' + pct(t.AHK_RATE) + '% boven ' + fmt0(t.AHK_G1) + '<br>';
         h += 'ARK: max ' + fmt0(arkMax) + ' bij ' + fmt0(t.ARK_G3) + ', daarboven afbouw ' + pct(t.ARK_RATE_OUT) + '% tot \u20ac0 bij ' + fmt0(t.ARK_G4) + '<br>';
         if (isGreen) h += 'Ouderenkorting: max ' + fmt0(t.OUK_MAX) + ', fase-uit ' + pct(t.OUK_RATE) + '% boven ' + fmt0(t.OUK_G1) + '<br>';

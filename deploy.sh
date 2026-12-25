@@ -29,7 +29,7 @@ python3 $SRC/build_sitemap.py
 
 # --- 3. alle pagina's (uit de repo; DGA/CAO zitten in de git-tree) ---
 PAGES="index salaris-per-beroep dga-salaris dga-loonaangifte cao-salarisschalen-2026
-       belasting-schijven-2026 hoe-bereken-je-netto-salaris faq minimumloon-2026
+       belasting-schijven belasting-schijven-2026 hoe-bereken-je-netto-salaris faq minimumloon-2026
        over-ons netto-salaris-met-vakantiegeld bruto-netto-verschil privacy-policy"
 
 for f in $PAGES; do

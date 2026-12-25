@@ -18,8 +18,10 @@ PARAMS = {
         "AHK_MAX": 3115, "AHK_G1": 29736, "AHK_G2": 78426, "AHK_RATE": 0.06398,
         "ARK_G1": 11965, "ARK_G2": 25845, "ARK_G3": 45592, "ARK_G4": 132920,
         "ARK_R1": 0.08324, "ARK_R2": 0.31009, "ARK_R3": 0.01950,
-        "ARK_RATE_OUT": 0.06510,
-        "IB_S1": 0.0810, "AOWANW_S1": 0.1855, "WLZ_S1": 0.0910,
+        "ARK_RATE_OUT": 0.06510, "ARK_MAX": 5685, "A2B": 41123,
+        "OUK_MAX": 0, "OUK_G1": 0, "OUK_G2": 0, "OUK_RATE": 0.0,
+        "IB_S1": 0.0810, "PREMIE_AOW": 0.1790, "PREMIE_ANW": 0.0010,
+        "AOWANW_S1": 0.1800, "WLZ_S1": 0.0965,
     },
     2027: {
         "A2": 39337, "A3": 80819,
@@ -28,13 +30,54 @@ PARAMS = {
         "AHK_MAX": 3164, "AHK_G1": 30910, "AHK_G2": 80819, "AHK_RATE": 0.06340,
         "ARK_G1": 12438, "ARK_G2": 26865, "ARK_G3": 47784, "ARK_G4": 136740,
         "ARK_R1": 0.08273, "ARK_R2": 0.30297, "ARK_R3": 0.01869,
-        "ARK_RATE_OUT": 0.06510,
+        "ARK_RATE_OUT": 0.06510, "ARK_MAX": 5791, "A2B": 41763,
         # Componenten gecombineerd tarief schijf 1: IB 8,19% + AOW 17,90% + Anw 0,10% + Wlz 9,65% = 35,84%
-        "IB_S1": 0.0819, "AOWANW_S1": 0.1800, "WLZ_S1": 0.0965,
+        "OUK_MAX": 0, "OUK_G1": 0, "OUK_G2": 0, "OUK_RATE": 0.0,
+        "IB_S1": 0.0819, "PREMIE_AOW": 0.1790, "PREMIE_ANW": 0.0010,
+        "AOWANW_S1": 0.1800, "WLZ_S1": 0.0965,
     },
 }
 
 DEFAULT_JAAR = max(PARAMS)
+
+# Groene tabel (AOW-leeftijd bereikt): alleen de afwijkende waarden.
+# Schijf 1 = IB + Wlz (geen AOW/Anw), helft van de kortingen.
+GROEN = {
+    2026: {
+        "B1": 0.1785, "C2": 6940, "C3": 21792,
+        "AHK_MAX": 1556, "AHK_RATE": 0.03195,
+        "ARK_R1": 0.04156, "ARK_R2": 0.15483, "ARK_R3": 0.00974,
+        "ARK_RATE_OUT": 0.03250, "ARK_MAX": 2840,
+        "OUK_MAX": 2067, "OUK_G1": 46002, "OUK_G2": 59782, "OUK_RATE": 0.15000,
+        "IB_S1": 0.0810, "PREMIE_AOW": 0.0, "PREMIE_ANW": 0.0010, "WLZ_S1": 0.0965,
+    },
+    2027: {
+        "B1": 0.1794, "C2": 7057.06, "C3": 22828.51,
+        "AHK_MAX": 1585, "AHK_RATE": 0.03174,
+        "ARK_R1": 0.04142, "ARK_R2": 0.15165, "ARK_R3": 0.00935,
+        "ARK_RATE_OUT": 0.03259, "ARK_MAX": 2900,
+        "OUK_MAX": 2100, "OUK_G1": 46718, "OUK_G2": 60718, "OUK_RATE": 0.15000,
+        "IB_S1": 0.0819, "PREMIE_AOW": 0.0, "PREMIE_ANW": 0.0010, "WLZ_S1": 0.0965,
+    },
+}
+
+
+def params_full(jaar=None, tabel="wit"):
+    """Volledige parameterset voor een jaar: wit = PARAMS[jaar], groen = PARAMS + GROEN-overrides."""
+    p = dict(_p(jaar))
+    if tabel == "groen":
+        p.update(GROEN[jaar if jaar is not None else DEFAULT_JAAR])
+    elif tabel != "wit":
+        raise ValueError("tabel moet 'wit' of 'groen' zijn")
+    p["AOWANW_S1"] = p["PREMIE_AOW"] + p["PREMIE_ANW"]
+    herberekend = (p["ARK_R1"] * p["ARK_G1"]
+                   + p["ARK_R2"] * (p["ARK_G2"] - p["ARK_G1"])
+                   + p["ARK_R3"] * (p["ARK_G3"] - p["ARK_G2"]))
+    if abs(herberekend - p["ARK_MAX"]) > 2:
+        raise ValueError(f"ARK_MAX {p['ARK_MAX']} wijkt af van berekende {herberekend:.2f} ({jaar}, {tabel})")
+    return p
+
+
 
 # Module-constanten van het standaardjaar (voor bestaande imports)
 A1 = 0

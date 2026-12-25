@@ -19,7 +19,7 @@ PAGES = [
     ("dga-salaris.html", "0.9", "weekly"),
     ("dga-loonaangifte.html", "0.8", "yearly"),
     ("cao-salarisschalen-2026.html", "0.8", "yearly"),
-    ("belasting-schijven-2026.html", "0.8", "yearly"),
+    ("belasting-schijven.html", "0.8", "yearly"),
     ("hoe-bereken-je-netto-salaris.html", "0.8", "yearly"),
     ("bruto-netto-verschil.html", "0.8", "yearly"),
     ("netto-salaris-met-vakantiegeld.html", "0.7", "yearly"),
